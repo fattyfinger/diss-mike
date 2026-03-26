@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mike Was Wrong</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: #0a0a0a;
+            color: #e0e0e0;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 2rem;
+            position: relative;
+            background: radial-gradient(ellipse at 50% 50%, #1a1a2e 0%, #0a0a0a 70%);
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+            opacity: 0.5;
+        }
+
+        .subtitle {
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 6px;
+            color: #ff6b6b;
+            margin-bottom: 1rem;
+            animation: fadeIn 1s ease-out;
+        }
+
+        h1 {
+            font-size: clamp(3rem, 8vw, 7rem);
+            font-weight: 900;
+            line-height: 1;
+            margin-bottom: 1.5rem;
+            animation: slideUp 0.8s ease-out;
+        }
+
+        h1 .highlight {
+            background: linear-gradient(135deg, #ff6b6b, #ffa500, #ff6b6b);
+            background-size: 200% 200%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: gradient 3s ease infinite;
+        }
+
+        .tagline {
+            font-size: 1.3rem;
+            color: #888;
+            max-width: 600px;
+            line-height: 1.6;
+            animation: fadeIn 1.2s ease-out;
+        }
+
+        .tagline strong { color: #ff6b6b; }
+
+        .scroll-hint {
+            position: absolute;
+            bottom: 2rem;
+            animation: bounce 2s infinite;
+            color: #444;
+            font-size: 0.85rem;
+            letter-spacing: 2px;
+        }
+
+        /* Receipt section */
+        .receipt-section {
+            padding: 6rem 2rem;
+            display: flex;
+            justify-content: center;
+        }
+
+        .receipt {
+            background: #f5f0e8;
+            color: #1a1a1a;
+            max-width: 420px;
+            width: 100%;
+            padding: 2.5rem 2rem;
+            font-family: 'Courier New', monospace;
+            border-radius: 4px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+            position: relative;
+        }
+
+        .receipt::after {
+            content: '';
+            position: absolute;
+            bottom: -20px;
+            left: 0; right: 0;
+            height: 20px;
+            background: linear-gradient(135deg, #f5f0e8 33.33%, transparent 33.33%,
+                        transparent 50%, #f5f0e8 50%, #f5f0e8 83.33%, transparent 83.33%);
+            background-size: 20px 40px;
+        }
+
+        .receipt h2 {
+            text-align: center;
+            font-size: 1.4rem;
+            border-bottom: 2px dashed #999;
+            padding-bottom: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .receipt-line {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.35rem 0;
+            font-size: 0.9rem;
+        }
+
+        .receipt-line.total {
+            border-top: 2px dashed #999;
+            margin-top: 0.75rem;
+            padding-top: 0.75rem;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .receipt .footer {
+            text-align: center;
+            margin-top: 1.5rem;
+            font-size: 0.8rem;
+            color: #666;
+        }
+
+        /* Roast cards */
+        .roasts {
+            padding: 4rem 2rem;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .roasts h2 {
+            text-align: center;
+            font-size: 2rem;
+            margin-bottom: 3rem;
+            color: #ff6b6b;
+        }
+
+        .roast-card {
+            background: #141420;
+            border: 1px solid #222;
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            transition: transform 0.2s, border-color 0.2s;
+        }
+
+        .roast-card:hover {
+            transform: translateX(8px);
+            border-color: #ff6b6b;
+        }
+
+        .roast-card .number {
+            color: #ff6b6b;
+            font-size: 0.8rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-bottom: 0.5rem;
+        }
+
+        .roast-card p {
+            font-size: 1.15rem;
+            line-height: 1.5;
+        }
+
+        /* Timer */
+        .timer-section {
+            text-align: center;
+            padding: 6rem 2rem;
+            background: linear-gradient(to bottom, #0a0a0a, #1a0a0a);
+        }
+
+        .timer-section h2 {
+            font-size: 1.5rem;
+            color: #888;
+            margin-bottom: 1rem;
+        }
+
+        #timer {
+            font-size: clamp(3rem, 6vw, 5rem);
+            font-weight: 900;
+            font-family: 'Courier New', monospace;
+            color: #ff6b6b;
+        }
+
+        .timer-section .note {
+            margin-top: 1rem;
+            color: #555;
+            font-size: 0.9rem;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: #333;
+            font-size: 0.85rem;
+            border-top: 1px solid #151515;
+        }
+
+        footer a { color: #ff6b6b; text-decoration: none; }
+
+        /* Animations */
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes gradient {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(8px); }
+        }
+    </style>
+</head>
+<body>
+
+    <section class="hero">
+        <div class="subtitle">A real app &mdash; built in under 15 minutes</div>
+        <h1><span class="highlight">Mike Was Wrong.</span></h1>
+        <p class="tagline">
+            Mike said Adrian only builds <strong>"philosophy pies in the sky."</strong><br>
+            This website is the pie hitting Mike in the face.
+        </p>
+        <div class="scroll-hint">&darr; SCROLL FOR RECEIPTS &darr;</div>
+    </section>
+
+    <section class="receipt-section">
+        <div class="receipt">
+            <h2>RECEIPT OF L's</h2>
+            <div class="receipt-line"><span>Doubt (industrial qty)</span><span>$0.00</span></div>
+            <div class="receipt-line"><span>Trash talk</span><span>$0.00</span></div>
+            <div class="receipt-line"><span>"Adrian can't ship"</span><span>$0.00</span></div>
+            <div class="receipt-line"><span>Confidence (misplaced)</span><span>$0.00</span></div>
+            <div class="receipt-line"><span>Crow (now eating)</span><span>MARKET PRICE</span></div>
+            <div class="receipt-line total"><span>TOTAL L's TAKEN</span><span>&infin;</span></div>
+            <div class="footer">
+                THANK YOU FOR YOUR PATRONAGE<br>
+                NO REFUNDS ON HUBRIS
+            </div>
+        </div>
+    </section>
+
+    <section class="roasts">
+        <h2>Exhibit A &mdash; The Roasts</h2>
+
+        <div class="roast-card">
+            <div class="number">Roast 001</div>
+            <p>Mike really said "Adrian only builds philosophy pies in the sky" and then watched this site go live in under 15 minutes. That's not a pie, Mike. That's a whole bakery.</p>
+        </div>
+
+        <div class="roast-card">
+            <div class="number">Roast 002</div>
+            <p>The gap between Mike's confidence and Mike's correctness is wider than his browser history after Googling "how to recover from being wrong."</p>
+        </div>
+
+        <div class="roast-card">
+            <div class="number">Roast 003</div>
+            <p>"Rubber meets the road" &mdash; Mike's favorite phrase and also what happened to his credibility when this deployed.</p>
+        </div>
+
+        <div class="roast-card">
+            <div class="number">Roast 004</div>
+            <p>Adrian builds philosophy AND ships code. Mike builds sentences he can't back up.</p>
+        </div>
+
+        <div class="roast-card">
+            <div class="number">Roast 005</div>
+            <p>This site has more structure than every argument Mike has ever made. Combined. And it took less time.</p>
+        </div>
+    </section>
+
+    <section class="timer-section">
+        <h2>Time since Mike was proven wrong:</h2>
+        <div id="timer">00:00:00</div>
+        <p class="note">...and counting. Forever.</p>
+    </section>
+
+    <footer>
+        <p>Built with spite, love, and a Claude agent &mdash; in under 15 minutes.</p>
+        <p style="margin-top: 0.5rem;">Dedicated to <a href="#">Contentious Mike</a>, who will never live this down.</p>
+    </footer>
+
+    <script>
+        // Timer counting up from page load
+        const start = Date.now();
+        function updateTimer() {
+            const elapsed = Math.floor((Date.now() - start) / 1000);
+            const h = String(Math.floor(elapsed / 3600)).padStart(2, '0');
+            const m = String(Math.floor((elapsed % 3600) / 60)).padStart(2, '0');
+            const s = String(elapsed % 60).padStart(2, '0');
+            document.getElementById('timer').textContent = `${h}:${m}:${s}`;
+            requestAnimationFrame(updateTimer);
+        }
+        updateTimer();
+
+        // Scroll-triggered fade-in for roast cards
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateX(0)';
+                }
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('.roast-card').forEach(card => {
+            card.style.opacity = '0';
+            card.style.transform = 'translateX(-30px)';
+            card.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+            observer.observe(card);
+        });
+    </script>
+</body>
+</html>

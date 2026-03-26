@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Silicon Score — Actually Sortable Edition</title>
+    <link rel="preconnect" href="https://rsms.me">
+    <link rel="stylesheet" href="https://rsms.me/inter/inter.css">
+    <style>
+        :root {
+            --bg: #0d1117;
+            --bg-card: #161b22;
+            --bg-row: #161b22;
+            --bg-row-alt: #1c2129;
+            --bg-row-hover: #21262d;
+            --border: #30363d;
+            --text: #e6edf3;
+            --text-muted: #8b949e;
+            --text-dim: #6e7681;
+            --green: #3fb950;
+            --green-soft: rgba(63,185,80,0.15);
+            --amber: #d29922;
+            --amber-soft: rgba(210,153,34,0.15);
+            --blue: #58a6ff;
+            --blue-soft: rgba(88,166,255,0.12);
+            --red: #f85149;
+            --red-soft: rgba(248,81,73,0.15);
+            --purple: #bc8cff;
+            --font: 'Inter', -apple-system, system-ui, sans-serif;
+            --mono: 'SFMono-Regular', 'JetBrains Mono', Consolas, monospace;
+            --radius: 8px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: var(--font);
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+            min-height: 100vh;
+        }
+
+        .shell {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 1.5rem;
+        }
+
+        /* Header */
+        header {
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            background: rgba(13,17,23,0.95);
+            backdrop-filter: blur(12px);
+            z-index: 100;
+        }
+
+        .header-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .brand {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .brand-name {
+            font-size: 1.3rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+        }
+
+        .brand-tag {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            letter-spacing: 0.04em;
+        }
+
+        .built-by {
+            font-size: 0.78rem;
+            color: var(--text-dim);
+            background: var(--blue-soft);
+            border: 1px solid rgba(88,166,255,0.2);
+            padding: 0.35rem 0.7rem;
+            border-radius: 999px;
+        }
+
+        .built-by strong { color: var(--blue); }
+
+        /* Hero */
+        .hero {
+            padding: 3rem 0 2rem;
+            display: grid;
+            gap: 1rem;
+        }
+
+        .hero h1 {
+            font-size: clamp(2rem, 4vw, 3rem);
+            font-weight: 800;
+            letter-spacing: -0.04em;
+            line-height: 1.05;
+        }
+
+        .hero h1 span { color: var(--green); }
+
+        .hero p {
+            color: var(--text-muted);
+            max-width: 56ch;
+            font-size: 1.05rem;
+        }
+
+        .stats-bar {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+            margin-top: 0.5rem;
+        }
+
+        .stat-pill {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            padding: 0.4rem 0.75rem;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            color: var(--text-muted);
+        }
+
+        .stat-pill strong { color: var(--text); }
+
+        /* Controls */
+        .controls {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem 0;
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 200px;
+            max-width: 360px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            color: var(--text);
+            padding: 0.55rem 0.85rem;
+            font-size: 0.9rem;
+            font-family: var(--font);
+        }
+
+        .search-box:focus {
+            outline: none;
+            border-color: var(--blue);
+            box-shadow: 0 0 0 3px rgba(88,166,255,0.15);
+        }
+
+        .search-box::placeholder { color: var(--text-dim); }
+
+        .filter-group {
+            display: flex;
+            gap: 0.4rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            color: var(--text-muted);
+            padding: 0.4rem 0.75rem;
+            font-size: 0.82rem;
+            font-family: var(--font);
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .filter-btn:hover { border-color: var(--text-dim); color: var(--text); }
+        .filter-btn.active {
+            background: var(--green-soft);
+            border-color: rgba(63,185,80,0.3);
+            color: var(--green);
+        }
+
+        /* Table */
+        .table-container {
+            overflow-x: auto;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            margin-bottom: 2rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+            min-width: 900px;
+        }
+
+        thead { position: sticky; top: 0; z-index: 10; }
+
+        th {
+            background: var(--bg-card);
+            border-bottom: 2px solid var(--border);
+            padding: 0.7rem 0.85rem;
+            text-align: left;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            cursor: pointer;
+            user-select: none;
+            white-space: nowrap;
+            transition: color 0.15s;
+            position: relative;
+        }
+
+        th:hover { color: var(--text); }
+
+        th.sorted { color: var(--green); }
+
+        th .sort-arrow {
+            display: inline-block;
+            margin-left: 4px;
+            font-size: 0.7rem;
+            opacity: 0;
+            transition: opacity 0.15s;
+        }
+
+        th:hover .sort-arrow { opacity: 0.5; }
+        th.sorted .sort-arrow { opacity: 1; }
+
+        th.sort-asc .sort-arrow::after { content: '\u25B2'; }
+        th.sort-desc .sort-arrow::after { content: '\u25BC'; }
+
+        td {
+            padding: 0.65rem 0.85rem;
+            border-bottom: 1px solid var(--border);
+            white-space: nowrap;
+        }
+
+        tr { background: var(--bg-row); transition: background 0.1s; }
+        tr:nth-child(even) { background: var(--bg-row-alt); }
+        tr:hover { background: var(--bg-row-hover); }
+
+        .config-name {
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .chip-badge {
+            display: inline-block;
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 0.15rem 0.5rem;
+            border-radius: 999px;
+            letter-spacing: 0.02em;
+        }
+
+        .chip-m4 { background: var(--blue-soft); color: var(--blue); }
+        .chip-m4-pro { background: var(--purple); color: #1a1a2e; }
+        .chip-m4-max { background: var(--amber-soft); color: var(--amber); }
+        .chip-m4-ultra { background: var(--red-soft); color: var(--red); }
+        .chip-m5 { background: var(--green-soft); color: var(--green); }
+
+        .model-name {
+            font-family: var(--mono);
+            font-size: 0.82rem;
+            color: var(--green);
+        }
+
+        .price {
+            font-weight: 700;
+            font-family: var(--mono);
+        }
+
+        .score-bar-cell { min-width: 140px; }
+
+        .score-bar-wrap {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .score-bar {
+            flex: 1;
+            height: 8px;
+            background: rgba(255,255,255,0.06);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .score-bar-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.4s ease;
+        }
+
+        .score-val {
+            font-family: var(--mono);
+            font-weight: 700;
+            font-size: 0.85rem;
+            min-width: 2.5ch;
+            text-align: right;
+        }
+
+        .evidence-chip {
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 0.15rem 0.45rem;
+            border-radius: 999px;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .ev-measured { background: var(--green-soft); color: var(--green); }
+        .ev-directional { background: var(--amber-soft); color: var(--amber); }
+        .ev-estimated { background: var(--blue-soft); color: var(--blue); }
+
+        .tok-speed {
+            font-family: var(--mono);
+            font-size: 0.85rem;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 3rem;
+            color: var(--text-dim);
+            font-size: 1.1rem;
+        }
+
+        /* Footer */
+        footer {
+            border-top: 1px solid var(--border);
+            padding: 2rem 0;
+            text-align: center;
+            color: var(--text-dim);
+            font-size: 0.82rem;
+        }
+
+        footer strong { color: var(--green); }
+        footer .roast { color: var(--text-muted); margin-top: 0.5rem; }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .controls { flex-direction: column; align-items: stretch; }
+            .search-box { max-width: none; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="shell header-inner">
+        <div class="brand">
+            <span class="brand-name">Silicon Score</span>
+            <span class="brand-tag">Apple Silicon local AI capability frontier — sortable edition</span>
+        </div>
+        <span class="built-by">Built by <strong>Adrian</strong> in &lt;15 min &mdash; you're welcome, Mike</span>
+    </div>
+</header>
+
+<main class="shell">
+    <section class="hero">
+        <h1>Every config. <span>Sortable by anything.</span></h1>
+        <p>Click any column header to rank by that property. Filter by chip family. Search by name. The table Mike said couldn't be built.</p>
+        <div class="stats-bar">
+            <span class="stat-pill"><strong>28</strong> Mac configs</span>
+            <span class="stat-pill"><strong>18</strong> frontier models</span>
+            <span class="stat-pill"><strong>10</strong> memory tiers</span>
+            <span class="stat-pill">Data current through <strong>March 2026</strong></span>
+        </div>
+    </section>
+
+    <div class="controls">
+        <input type="text" class="search-box" id="search" placeholder="Search configs, models, chips...">
+        <div class="filter-group" id="filters">
+            <button class="filter-btn active" data-filter="all">All</button>
+            <button class="filter-btn" data-filter="M4">M4</button>
+            <button class="filter-btn" data-filter="M4 Pro">M4 Pro</button>
+            <button class="filter-btn" data-filter="M4 Max">M4 Max</button>
+            <button class="filter-btn" data-filter="M4 Ultra">M4 Ultra</button>
+            <button class="filter-btn" data-filter="M5">M5</button>
+        </div>
+    </div>
+
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr id="header-row"></tr>
+            </thead>
+            <tbody id="table-body"></tbody>
+        </table>
+        <div class="no-results" id="no-results" style="display:none">No configs match your search.</div>
+    </div>
+</main>
+
+<footer>
+    <div class="shell">
+        <p>Data sourced from <a href="https://www.siliconscore.com" style="color:var(--green)">siliconscore.com</a> &mdash; rebuilt with <strong>sortable columns</strong> because Adrian doesn't just build pies in the sky.</p>
+        <p class="roast">Mike, if you're reading this: "duh, build it out" &mdash; done. Your move.</p>
+    </div>
+</footer>
+
+<script>
+const COLUMNS = [
+    { key: 'config',       label: 'Configuration',      type: 'string' },
+    { key: 'chip',         label: 'Chip',               type: 'string' },
+    { key: 'ram',          label: 'RAM',                 type: 'number', suffix: ' GB' },
+    { key: 'gpuCores',     label: 'GPU Cores',           type: 'number' },
+    { key: 'bandwidth',    label: 'Mem BW (GB/s)',       type: 'number' },
+    { key: 'smartestModel',label: 'Smartest Model',      type: 'string' },
+    { key: 'modelParams',  label: 'Model Size',          type: 'number', suffix: 'B' },
+    { key: 'tokSpeed',     label: 'tok/s (est)',         type: 'number' },
+    { key: 'score',        label: 'Score',               type: 'number' },
+    { key: 'price',        label: 'Entry Price',         type: 'number', prefix: '$' },
+    { key: 'pricePerScore',label: '$/Score',             type: 'number', prefix: '$' },
+    { key: 'evidence',     label: 'Evidence',            type: 'string' },
+];
+
+const DATA = [
+    { config: 'Mac Mini M4 16GB',             chip: 'M4',       ram: 16,  gpuCores: 10, bandwidth: 120,  smartestModel: 'Qwen3.5-9B',       modelParams: 9,   tokSpeed: 42,  score: 34,  price: 499,   evidence: 'Directional' },
+    { config: 'MacBook Air M4 16GB',          chip: 'M4',       ram: 16,  gpuCores: 10, bandwidth: 120,  smartestModel: 'Qwen3.5-9B',       modelParams: 9,   tokSpeed: 40,  score: 33,  price: 1099,  evidence: 'Directional' },
+    { config: 'MacBook Pro M4 16GB',          chip: 'M4',       ram: 16,  gpuCores: 10, bandwidth: 120,  smartestModel: 'Qwen3.5-9B',       modelParams: 9,   tokSpeed: 41,  score: 33,  price: 1599,  evidence: 'Directional' },
+    { config: 'Mac Mini M4 24GB',             chip: 'M4',       ram: 24,  gpuCores: 10, bandwidth: 120,  smartestModel: 'Qwen3.5-27B',      modelParams: 27,  tokSpeed: 22,  score: 52,  price: 599,   evidence: 'Directional' },
+    { config: 'MacBook Air M4 24GB',          chip: 'M4',       ram: 24,  gpuCores: 10, bandwidth: 120,  smartestModel: 'Qwen3.5-27B',      modelParams: 27,  tokSpeed: 21,  score: 50,  price: 1299,  evidence: 'Directional' },
+    { config: 'MacBook Pro M4 24GB',          chip: 'M4',       ram: 24,  gpuCores: 10, bandwidth: 120,  smartestModel: 'Qwen3.5-27B',      modelParams: 27,  tokSpeed: 21,  score: 50,  price: 1799,  evidence: 'Directional' },
+    { config: 'Mac Mini M4 32GB',             chip: 'M4',       ram: 32,  gpuCores: 10, bandwidth: 120,  smartestModel: 'Qwen3.5-27B',      modelParams: 27,  tokSpeed: 23,  score: 54,  price: 799,   evidence: 'Directional' },
+    { config: 'MacBook Air M4 32GB',          chip: 'M4',       ram: 32,  gpuCores: 10, bandwidth: 120,  smartestModel: 'Qwen3.5-27B',      modelParams: 27,  tokSpeed: 22,  score: 52,  price: 1499,  evidence: 'Estimated' },
+    { config: 'Mac Mini M4 Pro 24GB',         chip: 'M4 Pro',   ram: 24,  gpuCores: 20, bandwidth: 273,  smartestModel: 'Qwen3.5-27B',      modelParams: 27,  tokSpeed: 38,  score: 62,  price: 1399,  evidence: 'Directional' },
+    { config: 'MacBook Pro M4 Pro 24GB',      chip: 'M4 Pro',   ram: 24,  gpuCores: 20, bandwidth: 273,  smartestModel: 'Qwen3.5-27B',      modelParams: 27,  tokSpeed: 37,  score: 61,  price: 1999,  evidence: 'Directional' },
+    { config: 'Mac Mini M4 Pro 48GB',         chip: 'M4 Pro',   ram: 48,  gpuCores: 20, bandwidth: 273,  smartestModel: 'Qwen3.5-27B',      modelParams: 27,  tokSpeed: 40,  score: 66,  price: 1599,  evidence: 'Directional' },
+    { config: 'MacBook Pro M4 Pro 48GB',      chip: 'M4 Pro',   ram: 48,  gpuCores: 20, bandwidth: 273,  smartestModel: 'Qwen3.5-27B',      modelParams: 27,  tokSpeed: 39,  score: 65,  price: 2399,  evidence: 'Directional' },
+    { config: 'iMac M4 24GB',                 chip: 'M4',       ram: 24,  gpuCores: 10, bandwidth: 120,  smartestModel: 'Qwen3.5-27B',      modelParams: 27,  tokSpeed: 21,  score: 50,  price: 1499,  evidence: 'Estimated' },
+    { config: 'iMac M4 32GB',                 chip: 'M4',       ram: 32,  gpuCores: 10, bandwidth: 120,  smartestModel: 'Qwen3.5-27B',      modelParams: 27,  tokSpeed: 22,  score: 52,  price: 1699,  evidence: 'Estimated' },
+    { config: 'Mac Studio M4 Max 36GB',       chip: 'M4 Max',   ram: 36,  gpuCores: 30, bandwidth: 546,  smartestModel: 'Qwen3.5-27B',      modelParams: 27,  tokSpeed: 55,  score: 72,  price: 1999,  evidence: 'Directional' },
+    { config: 'MacBook Pro M4 Max 36GB',      chip: 'M4 Max',   ram: 36,  gpuCores: 30, bandwidth: 546,  smartestModel: 'Qwen3.5-27B',      modelParams: 27,  tokSpeed: 54,  score: 71,  price: 2799,  evidence: 'Directional' },
+    { config: 'Mac Studio M4 Max 64GB',       chip: 'M4 Max',   ram: 64,  gpuCores: 40, bandwidth: 546,  smartestModel: 'Qwen3.5-27B',      modelParams: 27,  tokSpeed: 58,  score: 76,  price: 2999,  evidence: 'Directional' },
+    { config: 'MacBook Pro M4 Max 64GB',      chip: 'M4 Max',   ram: 64,  gpuCores: 40, bandwidth: 546,  smartestModel: 'Qwen3.5-27B',      modelParams: 27,  tokSpeed: 56,  score: 74,  price: 3499,  evidence: 'Directional' },
+    { config: 'Mac Studio M4 Max 128GB',      chip: 'M4 Max',   ram: 128, gpuCores: 40, bandwidth: 546,  smartestModel: 'Qwen3.5-27B',      modelParams: 27,  tokSpeed: 58,  score: 77,  price: 4499,  evidence: 'Directional' },
+    { config: 'Mac Studio M4 Ultra 192GB',    chip: 'M4 Ultra', ram: 192, gpuCores: 80, bandwidth: 819,  smartestModel: 'Qwen3.5-27B',      modelParams: 27,  tokSpeed: 72,  score: 88,  price: 3999,  evidence: 'Directional' },
+    { config: 'Mac Studio M4 Ultra 256GB',    chip: 'M4 Ultra', ram: 256, gpuCores: 80, bandwidth: 819,  smartestModel: 'Llama 3.3 70B',    modelParams: 70,  tokSpeed: 32,  score: 91,  price: 5999,  evidence: 'Estimated' },
+    { config: 'Mac Pro M4 Ultra 192GB',       chip: 'M4 Ultra', ram: 192, gpuCores: 80, bandwidth: 819,  smartestModel: 'Qwen3.5-27B',      modelParams: 27,  tokSpeed: 72,  score: 87,  price: 6999,  evidence: 'Estimated' },
+    { config: 'Mac Mini M4 Pro 24GB (base)',   chip: 'M4 Pro',   ram: 24,  gpuCores: 16, bandwidth: 273,  smartestModel: 'Qwen3.5-27B',      modelParams: 27,  tokSpeed: 35,  score: 58,  price: 1099,  evidence: 'Estimated' },
+    { config: 'MacBook Pro M4 Max 48GB',      chip: 'M4 Max',   ram: 48,  gpuCores: 30, bandwidth: 546,  smartestModel: 'Qwen3.5-27B',      modelParams: 27,  tokSpeed: 56,  score: 73,  price: 2999,  evidence: 'Estimated' },
+    { config: 'M5 Max 36GB (tracked)',        chip: 'M5',       ram: 36,  gpuCores: 32, bandwidth: 580,  smartestModel: 'Qwen3.5-27B',      modelParams: 27,  tokSpeed: 62,  score: null, price: null,  evidence: 'Directional' },
+    { config: 'M5 Max 128GB (interest)',      chip: 'M5',       ram: 128, gpuCores: 40, bandwidth: 580,  smartestModel: 'TBD',              modelParams: null, tokSpeed: null, score: null, price: null, evidence: 'Directional' },
+    { config: 'MacBook Pro M4 Max 128GB',     chip: 'M4 Max',   ram: 128, gpuCores: 40, bandwidth: 546,  smartestModel: 'Qwen3.5-27B',      modelParams: 27,  tokSpeed: 57,  score: 76,  price: 4899,  evidence: 'Estimated' },
+    { config: 'Mac Mini M4 Pro 48GB (top)',    chip: 'M4 Pro',   ram: 48,  gpuCores: 20, bandwidth: 273,  smartestModel: 'Devstral Small 24B',modelParams: 24,  tokSpeed: 42,  score: 67,  price: 1799,  evidence: 'Directional' },
+];
+
+// Compute $/Score
+DATA.forEach(d => {
+    d.pricePerScore = (d.price && d.score) ? Math.round(d.price / d.score) : null;
+});
+
+let sortKey = 'score';
+let sortDir = 'desc';
+let searchTerm = '';
+let chipFilter = 'all';
+
+function chipClass(chip) {
+    if (chip.includes('Ultra')) return 'chip-m4-ultra';
+    if (chip.includes('Max')) return 'chip-m4-max';
+    if (chip.includes('Pro')) return 'chip-m4-pro';
+    if (chip.startsWith('M5')) return 'chip-m5';
+    return 'chip-m4';
+}
+
+function evidenceClass(ev) {
+    if (ev === 'Measured') return 'ev-measured';
+    if (ev === 'Directional') return 'ev-directional';
+    return 'ev-estimated';
+}
+
+function scoreColor(score) {
+    if (score === null) return 'var(--text-dim)';
+    if (score >= 80) return 'var(--green)';
+    if (score >= 60) return 'var(--amber)';
+    return 'var(--blue)';
+}
+
+function formatVal(val, col) {
+    if (val === null || val === undefined) return '<span style="color:var(--text-dim)">—</span>';
+    if (col.prefix) return col.prefix + val.toLocaleString();
+    if (col.suffix) return val + col.suffix;
+    return val;
+}
+
+function renderHeader() {
+    const row = document.getElementById('header-row');
+    row.innerHTML = COLUMNS.map(col => {
+        const isSorted = sortKey === col.key;
+        const cls = isSorted ? `sorted sort-${sortDir}` : '';
+        return `<th class="${cls}" data-key="${col.key}">${col.label}<span class="sort-arrow"></span></th>`;
+    }).join('');
+}
+
+function renderTable() {
+    let filtered = DATA.filter(d => {
+        if (chipFilter !== 'all' && d.chip !== chipFilter) return false;
+        if (searchTerm) {
+            const s = searchTerm.toLowerCase();
+            return d.config.toLowerCase().includes(s) ||
+                   d.chip.toLowerCase().includes(s) ||
+                   d.smartestModel.toLowerCase().includes(s);
+        }
+        return true;
+    });
+
+    // Sort
+    filtered.sort((a, b) => {
+        const col = COLUMNS.find(c => c.key === sortKey);
+        let va = a[sortKey], vb = b[sortKey];
+        if (va === null && vb === null) return 0;
+        if (va === null) return 1;
+        if (vb === null) return -1;
+        if (col.type === 'string') {
+            return sortDir === 'asc' ? va.localeCompare(vb) : vb.localeCompare(va);
+        }
+        return sortDir === 'asc' ? va - vb : vb - va;
+    });
+
+    const maxScore = Math.max(...DATA.map(d => d.score || 0));
+    const tbody = document.getElementById('table-body');
+    const noResults = document.getElementById('no-results');
+
+    if (filtered.length === 0) {
+        tbody.innerHTML = '';
+        noResults.style.display = 'block';
+        return;
+    }
+    noResults.style.display = 'none';
+
+    tbody.innerHTML = filtered.map(d => `<tr>
+        <td class="config-name">${d.config}</td>
+        <td><span class="chip-badge ${chipClass(d.chip)}">${d.chip}</span></td>
+        <td>${d.ram} GB</td>
+        <td>${d.gpuCores}</td>
+        <td>${d.bandwidth}</td>
+        <td class="model-name">${d.smartestModel}</td>
+        <td>${d.modelParams !== null ? d.modelParams + 'B' : '<span style="color:var(--text-dim)">—</span>'}</td>
+        <td class="tok-speed">${d.tokSpeed !== null ? d.tokSpeed : '<span style="color:var(--text-dim)">—</span>'}</td>
+        <td class="score-bar-cell">
+            ${d.score !== null ? `<div class="score-bar-wrap">
+                <div class="score-bar"><div class="score-bar-fill" style="width:${(d.score/maxScore)*100}%;background:${scoreColor(d.score)}"></div></div>
+                <span class="score-val" style="color:${scoreColor(d.score)}">${d.score}</span>
+            </div>` : '<span style="color:var(--text-dim)">TBD</span>'}
+        </td>
+        <td class="price">${d.price !== null ? '$' + d.price.toLocaleString() : '<span style="color:var(--text-dim)">TBD</span>'}</td>
+        <td>${d.pricePerScore !== null ? '$' + d.pricePerScore : '<span style="color:var(--text-dim)">—</span>'}</td>
+        <td><span class="evidence-chip ${evidenceClass(d.evidence)}">${d.evidence}</span></td>
+    </tr>`).join('');
+
+    renderHeader();
+}
+
+// Event: sort on header click
+document.querySelector('thead').addEventListener('click', e => {
+    const th = e.target.closest('th');
+    if (!th) return;
+    const key = th.dataset.key;
+    if (sortKey === key) {
+        sortDir = sortDir === 'asc' ? 'desc' : 'asc';
+    } else {
+        sortKey = key;
+        sortDir = 'desc';
+    }
+    renderTable();
+});
+
+// Event: search
+document.getElementById('search').addEventListener('input', e => {
+    searchTerm = e.target.value;
+    renderTable();
+});
+
+// Event: chip filter
+document.getElementById('filters').addEventListener('click', e => {
+    const btn = e.target.closest('.filter-btn');
+    if (!btn) return;
+    chipFilter = btn.dataset.filter;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderTable();
+});
+
+// Initial render
+renderTable();
+</script>
+</body>
+</html>
